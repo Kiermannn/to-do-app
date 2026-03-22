@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Moja Lista Zadań</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+
+    <h1>Moja Lista Zadań <button id="dark-mode">🌙</button></h1>
+    <p id="licznik">0 z 0 ukończonych</p>
+
+    <div id="filtry">
+        <button class="filtr aktywny-filtr" data-filtr="wszystkie">Wszystkie</button>
+        <button class="filtr" data-filtr="aktywne">Aktywne</button>
+        <button class="filtr" data-filtr="ukonczone">Ukończone</button>
+    </div>
+
+    <div id="dodaj-kontener">
+        <input type="text" id="pole-zadania" placeholder="Wpisz zadanie..." />
+        <button id="przycisk-dodaj">Dodaj</button>
+    </div>
+
+    <ul id="lista-zadan"></ul>
+
+    <div id="modal" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <h2 id="modal-tytul"></h2>
+
+            <label>Opis:</label>
+            <textarea id="modal-opis" placeholder="Dodaj opis..."></textarea>
+
+            <label>Deadline:</label>
+            <input type="date" id="modal-data" />
+
+            <label>Kolor:</label>
+            <div id="modal-kolory">
+                <span class="kolor-opcja" data-kolor="#ffffff">⬜</span>
+                <span class="kolor-opcja" data-kolor="#ffcccc">🟥</span>
+                <span class="kolor-opcja" data-kolor="#fff3cc">🟨</span>
+                <span class="kolor-opcja" data-kolor="#ccffcc">🟩</span>
+                <span class="kolor-opcja" data-kolor="#cce5ff">🟦</span>
+                <span class="kolor-opcja" data-kolor="#e8ccff">🟪</span>
+            </div>
+
+            <label>Priorytet:</label>
+            <div id="modal-priorytety">
+                <button class="priorytet-opcja" data-priorytet="niski">🟢 Niski</button>
+                <button class="priorytet-opcja" data-priorytet="sredni">🟡 Średni</button>
+                <button class="priorytet-opcja" data-priorytet="wysoki">🔴 Wysoki</button>
+            </div>
+
+            <div id="modal-przyciski">
+                <button id="modal-zapisz">Zapisz</button>
+                <button id="modal-anuluj">Anuluj</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
