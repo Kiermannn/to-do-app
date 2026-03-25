@@ -12,7 +12,7 @@ h1 {
     font-size: 32px;
 }
 
-input {
+input[type="text"] {
     padding: 10px;
     font-size: 16px;
     width: 300px;
@@ -39,7 +39,7 @@ button:hover {
 ul {
     list-style: none;
     padding: 0;
-    width: 350px;
+    width: 500px;
 }
 
 li {
@@ -54,20 +54,19 @@ li {
 }
 
 li button {
-    background-color: #e53935;
-    color: white;
+    background: none;
     border: none;
-    border-radius: 6px;
-    padding: 5px 10px;
+    box-shadow: none;
+    font-size: 16px;
     cursor: pointer;
-    font-size: 14px;
     margin: 0;
+    padding: 0;
 }
 
 li button:hover {
-    background-color: #c62828;
-    border-color: transparent;
-    color: white;
+    background: none;
+    border: none;
+    color: inherit;
 }
 
 li.ukonczone {
@@ -104,6 +103,18 @@ li.ukonczone {
     font-weight: bold;
 }
 
+#dodaj-kontener {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    width: 500px;
+}
+
+#dodaj-kontener input {
+    flex: 1;
+    width: auto;
+}
+
 #dark-mode {
     background: none;
     border: none;
@@ -113,37 +124,117 @@ li.ukonczone {
     padding: 0;
 }
 
-body.ciemny {
-    background-color: #121212;
-    color: #eee;
+#dark-mode:hover {
+    border: none;
+    color: inherit;
 }
 
-body.ciemny li {
-    background-color: #1e1e1e;
-    border-color: #333;
-    color: #eee;
+#zakladki {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
 }
 
-body.ciemny input {
-    background-color: #1e1e1e;
-    border-color: #333;
-    color: #eee;
+.zakladka {
+    background-color: white;
+    color: #333;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    padding: 8px 20px;
+    cursor: pointer;
+    font-size: 15px;
+    margin: 0;
 }
 
-body.ciemny .filtr {
-    background-color: #1e1e1e;
-    border-color: #333;
-    color: #eee;
+.aktywna-zakladka {
+    border-color: #4CAF50;
+    color: #4CAF50;
+    font-weight: bold;
 }
 
-body.ciemny button {
-    background-color: #1e1e1e;
-    border-color: #333;
-    color: #eee;
+#widok-todo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
-body.ciemny h1 {
-    color: #eee;
+
+#widok-notatki {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
+
+#dodaj-notatke-kontener {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+    width: 500px;
+}
+
+#dodaj-notatke-kontener input {
+    flex: 1;
+    width: auto;
+}
+
+#lista-notatek {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    max-width: 750px;
+}
+
+.notatka {
+    background-color: white;
+    border-radius: 12px;
+    padding: 16px;
+    width: 220px;
+    border: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.notatka-tytul {
+    font-weight: bold;
+    font-size: 16px;
+    color: #333;
+}
+
+.notatka-tresc {
+    font-size: 14px;
+    color: #555;
+    white-space: pre-wrap;
+    min-height: 60px;
+}
+
+.notatka-data {
+    font-size: 11px;
+    color: #aaa;
+}
+
+.notatka-przyciski {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.notatka-przyciski button {
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+}
+
+.notatka-przyciski button:hover {
+    background: none;
+    border: none;
+    color: inherit;
+}
+
+/* Modal zadania */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -201,7 +292,6 @@ body.ciemny h1 {
     display: flex;
     gap: 8px;
     font-size: 24px;
-    cursor: pointer;
 }
 
 .kolor-opcja {
@@ -267,6 +357,163 @@ body.ciemny h1 {
     margin: 0;
 }
 
+/* Modal notatki */
+#modal-notatki {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+#modal-notatki-box {
+    background-color: white;
+    border-radius: 12px;
+    padding: 24px;
+    width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#modal-notatki-box label {
+    font-size: 13px;
+    color: #888;
+}
+
+#modal-notatki-box textarea {
+    resize: none;
+    height: 120px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+}
+
+#modal-notatki-kolory {
+    display: flex;
+    gap: 8px;
+    font-size: 24px;
+}
+
+.notatka-kolor-opcja {
+    cursor: pointer;
+    border-radius: 50%;
+    transition: transform 0.1s;
+}
+
+.notatka-kolor-opcja:hover {
+    transform: scale(1.3);
+}
+
+.notatka-kolor-opcja.wybrany {
+    outline: 3px solid #333;
+    border-radius: 50%;
+}
+
+#modal-notatki-przyciski {
+    display: flex;
+    gap: 8px;
+}
+
+#modal-notatki-zapisz {
+    flex: 1;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    margin: 0;
+}
+
+#modal-notatki-zapisz:hover {
+    background-color: #388e3c;
+    border-color: transparent;
+    color: white;
+}
+
+#modal-notatki-anuluj {
+    flex: 1;
+    margin: 0;
+}
+
+/* Dark mode */
+body.ciemny {
+    background-color: #121212;
+    color: #eee;
+}
+
+body.ciemny h1 {
+    color: #eee;
+}
+
+body.ciemny input[type="text"] {
+    background-color: #1e1e1e;
+    border-color: #333;
+    color: #eee;
+}
+
+body.ciemny button {
+    background-color: #1e1e1e;
+    border-color: #333;
+    color: #eee;
+}
+
+body.ciemny li {
+    background-color: #1e1e1e;
+    border-color: #333;
+    color: #eee;
+}
+
+body.ciemny li button {
+    background: none;
+    border: none;
+}
+
+body.ciemny .filtr {
+    background-color: #1e1e1e;
+    border-color: #333;
+    color: #eee;
+}
+
+body.ciemny .aktywny-filtr {
+    border-color: #4CAF50;
+    color: #4CAF50;
+}
+
+body.ciemny .zakladka {
+    background-color: #1e1e1e;
+    border-color: #333;
+    color: #eee;
+}
+
+body.ciemny .aktywna-zakladka {
+    border-color: #4CAF50;
+    color: #4CAF50;
+}
+
+body.ciemny .notatka {
+    background-color: #1e1e1e;
+    border-color: #333;
+}
+
+body.ciemny .notatka-tytul {
+    color: #eee;
+}
+
+body.ciemny .notatka-tresc {
+    color: #aaa;
+}
+
+body.ciemny .notatka-przyciski button {
+    background: none;
+    border: none;
+}
+
 body.ciemny .modal-box {
     background-color: #1e1e1e;
     color: #eee;
@@ -284,6 +531,17 @@ body.ciemny .modal-box input[type="date"] {
 }
 
 body.ciemny .priorytet-opcja {
+    background-color: #121212;
+    border-color: #333;
+    color: #eee;
+}
+
+body.ciemny #modal-notatki-box {
+    background-color: #1e1e1e;
+    color: #eee;
+}
+
+body.ciemny #modal-notatki-box textarea {
     background-color: #121212;
     border-color: #333;
     color: #eee;

@@ -14,6 +14,11 @@ zapisaneZadania.forEach(function(zadanie) {
 });
 aktualizujLicznik();
 
+// Domyślnie pokazuj aktywne
+lista.querySelectorAll("li").forEach(function(li) {
+    li.style.display = li.classList.contains("ukonczone") ? "none" : "flex";
+});
+
 // Dodawanie przez przycisk
 przycisk.addEventListener("click", function() {
     const tekstZadania = pole.value;
@@ -43,7 +48,6 @@ function dodajZadanie(tekst, ukonczone, opis, data, kolor, priorytet) {
     const czyDarkMode = document.body.classList.contains("ciemny");
     noweZadanie.style.backgroundColor = (kolor && kolor !== "#ffffff") ? kolor : (czyDarkMode ? "#1e1e1e" : "#ffffff");
 
-    // Lewa strona – checkbox + tekst
     const lewaStrona = document.createElement("div");
     lewaStrona.style.display = "flex";
     lewaStrona.style.alignItems = "center";
@@ -92,7 +96,6 @@ function dodajZadanie(tekst, ukonczone, opis, data, kolor, priorytet) {
     lewaStrona.appendChild(checkbox);
     lewaStrona.appendChild(tekstDiv);
 
-    // Prawa strona – przyciski
     const prawaStrona = document.createElement("div");
     prawaStrona.style.display = "flex";
     prawaStrona.style.gap = "6px";
@@ -121,7 +124,6 @@ function dodajZadanie(tekst, ukonczone, opis, data, kolor, priorytet) {
     noweZadanie.appendChild(lewaStrona);
     noweZadanie.appendChild(prawaStrona);
 
-    // Dane zadania
     noweZadanie.dataset.tekst = tekst;
     noweZadanie.dataset.opis = opis || "";
     noweZadanie.dataset.data = data || "";
@@ -133,22 +135,42 @@ function dodajZadanie(tekst, ukonczone, opis, data, kolor, priorytet) {
         checkbox.checked = true;
     }
 
-    // Checkbox – przekreślanie
+    // Aktywny filtr
+    const aktywnyFiltr = document.querySelector(".filtr.aktywny-filtr");
+    if (aktywnyFiltr) {
+        const filtr = aktywnyFiltr.dataset.filtr;
+        if (filtr === "aktywne") {
+            noweZadanie.style.display = ukonczone ? "none" : "flex";
+        } else if (filtr === "ukonczone") {
+            noweZadanie.style.display = ukonczone ? "flex" : "none";
+        }
+    }
+
     checkbox.addEventListener("click", function(e) {
         e.stopPropagation();
         noweZadanie.classList.toggle("ukonczone");
+
+        const aktywnyFiltr = document.querySelector(".filtr.aktywny-filtr");
+        if (aktywnyFiltr) {
+            const filtr = aktywnyFiltr.dataset.filtr;
+            const czyUkonczone = noweZadanie.classList.contains("ukonczone");
+            if (filtr === "aktywne") {
+                noweZadanie.style.display = czyUkonczone ? "none" : "flex";
+            } else if (filtr === "ukonczone") {
+                noweZadanie.style.display = czyUkonczone ? "flex" : "none";
+            }
+        }
+
         zapiszZadania();
         aktualizujLicznik();
         sortujZadania();
     });
 
-    // Edytuj – otwiera modal
     przyciskEdytuj.addEventListener("click", function(e) {
         e.stopPropagation();
         otworzModal(noweZadanie);
     });
 
-    // Usuń
     przyciskUsun.addEventListener("click", function(e) {
         e.stopPropagation();
         lista.removeChild(noweZadanie);
@@ -159,7 +181,7 @@ function dodajZadanie(tekst, ukonczone, opis, data, kolor, priorytet) {
     lista.appendChild(noweZadanie);
 }
 
-// Funkcja zapisująca zadania do localStorage
+// Funkcja zapisująca zadania
 function zapiszZadania() {
     const zadania = [];
     lista.querySelectorAll("li").forEach(function(li) {
@@ -204,9 +226,7 @@ przyciski.forEach(function(btn) {
 
         const filtr = btn.dataset.filtr;
         lista.querySelectorAll("li").forEach(function(li) {
-            if (filtr === "wszystkie") {
-                li.style.display = "flex";
-            } else if (filtr === "aktywne") {
+            if (filtr === "aktywne") {
                 li.style.display = li.classList.contains("ukonczone") ? "none" : "flex";
             } else if (filtr === "ukonczone") {
                 li.style.display = li.classList.contains("ukonczone") ? "flex" : "none";
@@ -251,7 +271,6 @@ function otworzModal(zadanie) {
     document.getElementById("modal").style.display = "flex";
 }
 
-// Wybór koloru
 document.querySelectorAll(".kolor-opcja").forEach(function(k) {
     k.addEventListener("click", function() {
         wybranyKolor = k.dataset.kolor;
@@ -260,7 +279,6 @@ document.querySelectorAll(".kolor-opcja").forEach(function(k) {
     });
 });
 
-// Wybór priorytetu
 document.querySelectorAll(".priorytet-opcja").forEach(function(p) {
     p.addEventListener("click", function() {
         wybranyPriorytet = p.dataset.priorytet;
@@ -269,7 +287,6 @@ document.querySelectorAll(".priorytet-opcja").forEach(function(p) {
     });
 });
 
-// Zapisz modal
 document.getElementById("modal-zapisz").addEventListener("click", function() {
     if (!aktywneZadanie) return;
 
@@ -295,16 +312,201 @@ document.getElementById("modal-zapisz").addEventListener("click", function() {
     aktywneZadanie = null;
 });
 
-// Anuluj modal
 document.getElementById("modal-anuluj").addEventListener("click", function() {
     document.getElementById("modal").style.display = "none";
     aktywneZadanie = null;
 });
 
-// Zamknij modal klikając poza nim
 document.getElementById("modal").addEventListener("click", function(e) {
     if (e.target === document.getElementById("modal")) {
         document.getElementById("modal").style.display = "none";
         aktywneZadanie = null;
+    }
+});
+
+// Zakładki
+const zakladki = document.querySelectorAll(".zakladka");
+const widokTodo = document.getElementById("widok-todo");
+const widokNotatki = document.getElementById("widok-notatki");
+
+zakladki.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+        zakladki.forEach(b => b.classList.remove("aktywna-zakladka"));
+        btn.classList.add("aktywna-zakladka");
+
+        if (btn.dataset.widok === "todo") {
+            widokTodo.style.display = "block";
+            widokNotatki.style.display = "none";
+        } else {
+            widokTodo.style.display = "none";
+            widokNotatki.style.display = "block";
+        }
+    });
+});
+
+// Notatki
+let aktywnaNotatka = null;
+let wybranyKolorNotatki = "#ffffff";
+
+const przyciskDodajNotatke = document.getElementById("przycisk-dodaj-notatke");
+const poleNotatki = document.getElementById("pole-notatki");
+const listaNotatek = document.getElementById("lista-notatek");
+
+const zapisaneNotatki = JSON.parse(localStorage.getItem("notatki")) || [];
+zapisaneNotatki.forEach(function(notatka) {
+    dodajNotatke(notatka.tytul, notatka.tresc, notatka.kolor, notatka.data);
+});
+
+przyciskDodajNotatke.addEventListener("click", function() {
+    const tytul = poleNotatki.value;
+
+    if (tytul === "") {
+        alert("Wpisz tytuł notatki!");
+        return;
+    }
+
+    otworzModalNotatki(null, tytul);
+    poleNotatki.value = "";
+});
+
+poleNotatki.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        przyciskDodajNotatke.click();
+    }
+});
+
+function dodajNotatke(tytul, tresc, kolor, data) {
+    const notatka = document.createElement("div");
+    notatka.classList.add("notatka");
+
+    const czyDarkMode = document.body.classList.contains("ciemny");
+    notatka.style.backgroundColor = (kolor && kolor !== "#ffffff") ? kolor : (czyDarkMode ? "#1e1e1e" : "#ffffff");
+
+    notatka.dataset.tytul = tytul;
+    notatka.dataset.tresc = tresc || "";
+    notatka.dataset.kolor = kolor || "#ffffff";
+    notatka.dataset.data = data || new Date().toLocaleDateString("pl-PL");
+
+    const tytulDiv = document.createElement("div");
+    tytulDiv.classList.add("notatka-tytul");
+    tytulDiv.textContent = tytul;
+    tytulDiv.style.color = "#333";
+
+    const trescDiv = document.createElement("div");
+    trescDiv.classList.add("notatka-tresc");
+    trescDiv.textContent = tresc || "";
+
+    const dataDiv = document.createElement("div");
+    dataDiv.classList.add("notatka-data");
+    dataDiv.textContent = "📅 " + notatka.dataset.data;
+
+    const przyciski = document.createElement("div");
+    przyciski.classList.add("notatka-przyciski");
+
+    const przyciskEdytuj = document.createElement("button");
+    przyciskEdytuj.textContent = "✏️";
+    przyciskEdytuj.addEventListener("click", function() {
+        otworzModalNotatki(notatka, null);
+    });
+
+    const przyciskUsun = document.createElement("button");
+    przyciskUsun.textContent = "🗑️";
+    przyciskUsun.addEventListener("click", function() {
+        listaNotatek.removeChild(notatka);
+        zapiszNotatki();
+    });
+
+    przyciski.appendChild(przyciskEdytuj);
+    przyciski.appendChild(przyciskUsun);
+
+    notatka.appendChild(tytulDiv);
+    notatka.appendChild(trescDiv);
+    notatka.appendChild(dataDiv);
+    notatka.appendChild(przyciski);
+
+    listaNotatek.appendChild(notatka);
+}
+
+function zapiszNotatki() {
+    const notatki = [];
+    listaNotatek.querySelectorAll(".notatka").forEach(function(n) {
+        notatki.push({
+            tytul: n.dataset.tytul,
+            tresc: n.dataset.tresc,
+            kolor: n.dataset.kolor,
+            data: n.dataset.data
+        });
+    });
+    localStorage.setItem("notatki", JSON.stringify(notatki));
+}
+
+const modalNotatki = document.createElement("div");
+modalNotatki.id = "modal-notatki";
+modalNotatki.style.display = "none";
+modalNotatki.innerHTML = `
+    <div id="modal-notatki-box">
+        <h2 id="modal-notatki-tytul"></h2>
+        <label>Treść:</label>
+        <textarea id="modal-notatki-tresc" placeholder="Wpisz treść notatki..."></textarea>
+        <label>Kolor:</label>
+        <div id="modal-notatki-kolory">
+            <span class="notatka-kolor-opcja" data-kolor="#ffffff">⬜</span>
+            <span class="notatka-kolor-opcja" data-kolor="#ffcccc">🟥</span>
+            <span class="notatka-kolor-opcja" data-kolor="#fff3cc">🟨</span>
+            <span class="notatka-kolor-opcja" data-kolor="#ccffcc">🟩</span>
+            <span class="notatka-kolor-opcja" data-kolor="#cce5ff">🟦</span>
+            <span class="notatka-kolor-opcja" data-kolor="#e8ccff">🟪</span>
+        </div>
+        <div id="modal-notatki-przyciski">
+            <button id="modal-notatki-zapisz">Zapisz</button>
+            <button id="modal-notatki-anuluj">Anuluj</button>
+        </div>
+    </div>
+`;
+document.body.appendChild(modalNotatki);
+
+function otworzModalNotatki(notatka, tytul) {
+    aktywnaNotatka = notatka;
+    wybranyKolorNotatki = notatka ? notatka.dataset.kolor : "#ffffff";
+
+    document.getElementById("modal-notatki-tytul").textContent = notatka ? notatka.dataset.tytul : tytul;
+    document.getElementById("modal-notatki-tresc").value = notatka ? notatka.dataset.tresc : "";
+
+    document.querySelectorAll(".notatka-kolor-opcja").forEach(function(k) {
+        k.classList.toggle("wybrany", k.dataset.kolor === wybranyKolorNotatki);
+    });
+
+    modalNotatki.style.display = "flex";
+}
+
+document.addEventListener("click", function(e) {
+    if (e.target.classList.contains("notatka-kolor-opcja")) {
+        wybranyKolorNotatki = e.target.dataset.kolor;
+        document.querySelectorAll(".notatka-kolor-opcja").forEach(el => el.classList.remove("wybrany"));
+        e.target.classList.add("wybrany");
+    }
+
+    if (e.target.id === "modal-notatki-zapisz") {
+        const tresc = document.getElementById("modal-notatki-tresc").value;
+        const tytul = document.getElementById("modal-notatki-tytul").textContent;
+
+        if (aktywnaNotatka) {
+            listaNotatek.removeChild(aktywnaNotatka);
+        }
+
+        dodajNotatke(tytul, tresc, wybranyKolorNotatki, new Date().toLocaleDateString("pl-PL"));
+        zapiszNotatki();
+        modalNotatki.style.display = "none";
+        aktywnaNotatka = null;
+    }
+
+    if (e.target.id === "modal-notatki-anuluj") {
+        modalNotatki.style.display = "none";
+        aktywnaNotatka = null;
+    }
+
+    if (e.target === modalNotatki) {
+        modalNotatki.style.display = "none";
+        aktywnaNotatka = null;
     }
 });
