@@ -28,9 +28,7 @@ przycisk.addEventListener("click", function() {
         return;
     }
 
-    dodajZadanie(tekstZadania, false, "", "", "#ffffff", null);
-    zapiszZadania();
-    aktualizujLicznik();
+    otworzModalNowego(tekstZadania);
     pole.value = "";
 });
 
@@ -73,7 +71,8 @@ function dodajZadanie(tekst, ukonczone, opis, data, kolor, priorytet) {
         const opisDiv = document.createElement("div");
         opisDiv.textContent = opis;
         opisDiv.style.fontSize = "12px";
-        opisDiv.style.color = "#888";
+        opisDiv.style.color = "#444";
+        opisDiv.style.fontWeight = "500";
         tekstDiv.appendChild(opisDiv);
     }
 
@@ -81,7 +80,8 @@ function dodajZadanie(tekst, ukonczone, opis, data, kolor, priorytet) {
         const dataDiv = document.createElement("div");
         dataDiv.textContent = "📅 " + data;
         dataDiv.style.fontSize = "12px";
-        dataDiv.style.color = "#888";
+        dataDiv.style.color = "#444";
+        dataDiv.style.fontWeight = "500";
         tekstDiv.appendChild(dataDiv);
     }
 
@@ -90,6 +90,8 @@ function dodajZadanie(tekst, ukonczone, opis, data, kolor, priorytet) {
         const priorytetDiv = document.createElement("div");
         priorytetDiv.textContent = ikona + " " + priorytet.charAt(0).toUpperCase() + priorytet.slice(1);
         priorytetDiv.style.fontSize = "12px";
+        priorytetDiv.style.color = "#333";
+        priorytetDiv.style.fontWeight = "600";
         tekstDiv.appendChild(priorytetDiv);
     }
 
@@ -135,7 +137,6 @@ function dodajZadanie(tekst, ukonczone, opis, data, kolor, priorytet) {
         checkbox.checked = true;
     }
 
-    // Aktywny filtr
     const aktywnyFiltr = document.querySelector(".filtr.aktywny-filtr");
     if (aktywnyFiltr) {
         const filtr = aktywnyFiltr.dataset.filtr;
@@ -250,7 +251,7 @@ przyciskDark.addEventListener("click", function() {
     localStorage.setItem("darkMode", ciemny);
 });
 
-// Modal
+// Modal edycji zadania
 function otworzModal(zadanie) {
     aktywneZadanie = zadanie;
     wybranyKolor = zadanie.dataset.kolor || "#ffffff";
@@ -269,6 +270,7 @@ function otworzModal(zadanie) {
     });
 
     document.getElementById("modal").style.display = "flex";
+    document.getElementById("modal-zapisz").onclick = null;
 }
 
 document.querySelectorAll(".kolor-opcja").forEach(function(k) {
@@ -293,11 +295,6 @@ document.getElementById("modal-zapisz").addEventListener("click", function() {
     const nowyOpis = document.getElementById("modal-opis").value;
     const nowaData = document.getElementById("modal-data").value;
 
-    aktywneZadanie.dataset.opis = nowyOpis;
-    aktywneZadanie.dataset.data = nowaData;
-    aktywneZadanie.dataset.kolor = wybranyKolor;
-    aktywneZadanie.dataset.priorytet = wybranyPriorytet || "";
-
     const czyDarkMode = document.body.classList.contains("ciemny");
     aktywneZadanie.style.backgroundColor = (wybranyKolor && wybranyKolor !== "#ffffff") ? wybranyKolor : (czyDarkMode ? "#1e1e1e" : "#ffffff");
 
@@ -315,14 +312,44 @@ document.getElementById("modal-zapisz").addEventListener("click", function() {
 document.getElementById("modal-anuluj").addEventListener("click", function() {
     document.getElementById("modal").style.display = "none";
     aktywneZadanie = null;
+    document.getElementById("modal-zapisz").onclick = null;
 });
 
 document.getElementById("modal").addEventListener("click", function(e) {
     if (e.target === document.getElementById("modal")) {
         document.getElementById("modal").style.display = "none";
         aktywneZadanie = null;
+        document.getElementById("modal-zapisz").onclick = null;
     }
 });
+
+// Modal nowego zadania
+function otworzModalNowego(tekst) {
+    aktywneZadanie = null;
+    wybranyKolor = "#ffffff";
+    wybranyPriorytet = null;
+
+    document.getElementById("modal-tytul").textContent = tekst;
+    document.getElementById("modal-opis").value = "";
+    document.getElementById("modal-data").value = "";
+
+    document.querySelectorAll(".kolor-opcja").forEach(el => el.classList.remove("wybrany"));
+    document.querySelectorAll(".priorytet-opcja").forEach(el => el.classList.remove("wybrany"));
+
+    document.getElementById("modal").style.display = "flex";
+
+    document.getElementById("modal-zapisz").onclick = function() {
+        const nowyOpis = document.getElementById("modal-opis").value;
+        const nowaData = document.getElementById("modal-data").value;
+
+        dodajZadanie(tekst, false, nowyOpis, nowaData, wybranyKolor, wybranyPriorytet);
+        zapiszZadania();
+        aktualizujLicznik();
+
+        document.getElementById("modal").style.display = "none";
+        document.getElementById("modal-zapisz").onclick = null;
+    };
+}
 
 // Zakładki
 const zakladki = document.querySelectorAll(".zakladka");
@@ -335,11 +362,11 @@ zakladki.forEach(function(btn) {
         btn.classList.add("aktywna-zakladka");
 
         if (btn.dataset.widok === "todo") {
-            widokTodo.style.display = "block";
+            widokTodo.style.display = "flex";
             widokNotatki.style.display = "none";
         } else {
             widokTodo.style.display = "none";
-            widokNotatki.style.display = "block";
+            widokNotatki.style.display = "flex";
         }
     });
 });
@@ -395,6 +422,7 @@ function dodajNotatke(tytul, tresc, kolor, data) {
     const trescDiv = document.createElement("div");
     trescDiv.classList.add("notatka-tresc");
     trescDiv.textContent = tresc || "";
+    trescDiv.style.color = "#444";
 
     const dataDiv = document.createElement("div");
     dataDiv.classList.add("notatka-data");

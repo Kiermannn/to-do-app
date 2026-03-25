@@ -546,3 +546,8 @@ body.ciemny #modal-notatki-box textarea {
     border-color: #333;
     color: #eee;
 }
+li .notatka-tresc,
+li span,
+li div {
+    color: #333;
+}
